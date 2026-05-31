@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi Solecito ☀️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-image: url('fondo.jpg'); 
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: #ffffff;
+        }
+
+        /* Capa protectora para asegurar contraste y legibilidad */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(11, 6, 18, 0.75), rgba(20, 10, 30, 0.85));
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #starfield {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* PANTALLA INICIAL ADAPTADA */
+        .welcome-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(11, 6, 18, 0.9);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            transition: opacity 1.5s ease, visibility 1.5s ease;
+        }
+
+        .welcome-screen.fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .welcome-name {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #ffe066, #f39c12);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(243, 156, 18, 0.4);
+            margin-bottom: 30px;
+            width: 100%;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(243, 156, 18, 0.4);
+            transition: all 0.4s ease;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(243, 156, 18, 0.7);
+        }
+
+        /* CONTENEDOR AUTOAJUSTABLE PARA CUALQUIER SMARTPHONE */
+        .presentation-container {
+            position: relative;
+            z-index: 2;
+            width: 90%;
+            max-width: 750px;
+            height: 60vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .title-block {
+            position: absolute;
+            opacity: 0;
+            filter: blur(10px);
+            transform: translateY(30px);
+            transition: all 2s cubic-bezier(0.25, 1, 0.5, 1);
+            width: 100%;
+        }
+
+        .title-block.active {
+            opacity: 1;
+            filter: blur(0px);
+            transform: translateY(0);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, #ffe066, #f39c12);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 25px rgba(243, 156, 18, 0.3);
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            font-weight: 300;
+            color: #d1d8e0;
+            letter-spacing: 1px;
+        }
+
+        /* ORACIONES FLUIDAS CON ESCALADO DE TEXTO RESPONSIVO */
+        .sentence {
+            position: absolute;
+            font-size: 1.65rem;
+            line-height: 1.8;
+            font-weight: 400;
+            width: 100%;
+            padding: 10px 20px;
+            opacity: 0;
+            filter: blur(15px);
+            transform: translateY(35px) scale(0.97);
+            transition: opacity 1.5s ease, transform 1.5s cubic-bezier(0.16, 1, 0.3, 1), filter 1.5s ease;
+            pointer-events: none;
+            display: none;
+        }
+
+        .sentence.active {
+            display: block;
+            opacity: 1;
+            filter: blur(0px);
+            transform: translateY(0) scale(1);
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.15);
+        }
+
+        .sentence.exit {
+            opacity: 0;
+            filter: blur(10px);
+            transform: translateY(-35px) scale(0.97);
+        }
+
+        /* Paleta de Degradados de Color */
+        .c-0 { background: linear-gradient(135deg, #ff7675, #fd79a8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .c-1 { background: linear-gradient(135deg, #74b9ff, #a29bfe); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .c-2 { background: linear-gradient(135deg, #55efc4, #81ecec); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .c-3 { background: linear-gradient(135deg, #ffe17d, #ffbe53); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 600; }
+        .c-4 { background: linear-gradient(135deg, #fab1a0, #ff7675); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* Estilo destacado para palabras clave y el cierre final */
+        .sentence.highlighted {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fd79a8, #ffe17d) !important;
+            -webkit-background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+            text-shadow: 0 0 25px rgba(253, 121, 168, 0.5);
+        }
+
+        .indicator {
+            position: fixed;
+            bottom: 30px;
+            font-size: 0.9rem;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.35);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            z-index: 2;
+        }
+
+        /* REGULADOR DE TAMAÑOS COMPLETO PARA CUALQUIER TELÉFONO CELULAR */
+        @media (max-width: 768px) {
+            .welcome-name { font-size: 2.1rem; }
+            h1 { font-size: 1.9rem; }
+            .subtitle { font-size: 1.1rem; }
+            .sentence { font-size: 1.4rem; line-height: 1.7; padding: 10px; }
+            .sentence.highlighted { font-size: 1.65rem; }
+        }
+
+        @media (max-width: 480px) {
+            .welcome-name { font-size: 1.8rem; }
+            .start-btn { padding: 12px 35px; font-size: 1rem; }
+            h1 { font-size: 1.6rem; }
+            .subtitle { font-size: 1rem; }
+            .sentence { font-size: 1.25rem; line-height: 1.6; }
+            .sentence.highlighted { font-size: 1.45rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" src="musica.mp3" loop></audio>
+
+    <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-name">Jhanely Solecito ☀️</div>
+        <button class="start-btn" id="startBtn">Esto es para ti</button>
+    </div>
+
+    <canvas id="starfield"></canvas>
+    
+    <div class="presentation-container" id="container">
+        
+        <div class="title-block" id="titleBlock">
+            <h1>UN MENSAJE PARA TI</h1>
+            <div class="subtitle">Solo mira la pantalla y lee con calma...</div>
+        </div>
+
+        <div id="rawText" style="display: none;">
+            Sé que hoy pudo haber sido un día complicado o quizá uno lleno de momentos agradables, pero quiero que recuerdes algo: eres una persona extraordinaria.
+            Eres brillante, auténtica, especial y tienes una forma única de iluminar todo a tu alrededor.
+            Tu dulzura, tu carisma, tu nobleza y tu forma de ser te hacen simplemente inolvidable.
+            Posees una mente admirable, una belleza que no pasa desapercibida y una esencia que inspira.
+            Sabes valorar quién eres y eso te hace aún más fascinante.
+            Tu sonrisa tiene el poder de alegrar cualquier momento, tu mirada guarda universos enteros y tus ojos tienen una magia difícil de explicar.
+            Y quizá por eso me agradas tanto, porque no hay nadie que se parezca a ti.
+            Eres irrepetible, imposible de describir por completo y demasiado especial para encajar en unas cuantas palabras.
+            Eres tú, con todo lo que te hace única, y eso es precisamente lo que más me encanta.
+            Por eso te quiero mucho, solecito.
+            Porque incluso en los días nublados encuentras la manera de transmitir calidez, alegría y tranquilidad.
+            Sin importar si es lunes o sábado, verano o invierno; aunque los kilómetros nos separen o el silencio nos acompañe.
+            Sin importar el momento ni la fecha marcada en el calendario, estoy para ti y contigo, porque para mí no hay nadie como tú.
+            Siempre te llevo en el corazón.
+            Eres hermosa como un atardecer, única como la luna y tan perfecta como ninguna.
+            Y sin lugar a dudas, eres la persona que mis ojos anhelan ver.
+            No soy ingeniero, pero me las ingenio para sacarte una sonrisa.
+            En el cielo está Dios, en la tierra las personas, y en mi corazón está tu nombre.
+            Te quiero mucho. ❤️
+        </div>
+
+    </div>
+
+    <div class="indicator">Especialmente para ti</div>
+
+    <script>
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const startBtn = document.getElementById('startBtn');
+        const bgMusic = document.getElementById('bgMusic');
+        
+        const titleBlock = document.getElementById('titleBlock');
+        const container = document.getElementById('container');
+        const rawText = document.getElementById('rawText').innerHTML.trim();
+        
+        const sentencesArray = rawText.split('\n').map(s => s.trim()).filter(s => s.length > 0);
+        
+        sentencesArray.forEach((sentenceText, index) => {
+            const p = document.createElement('p');
+            p.className = `sentence c-${index % 5}`;
+            p.innerText = sentenceText;
+            
+            // Destacar "solecito", "tu nombre." y el cierre definitivo "Te quiero mucho."
+            if (sentenceText.toLowerCase().includes('solecito') || 
+                sentenceText.toLowerCase().includes('tu nombre.') || 
+                sentenceText.toLowerCase().includes('te quiero mucho.')) {
+                p.classList.add('highlighted');
+            }
+            
+            container.appendChild(p);
+        });
+
+        const sentences = document.querySelectorAll('.sentence');
+        const tiempoDeLectura = 5500; 
+        const tiempoBienvenida = 4000; 
+
+        startBtn.addEventListener('click', () => {
+            bgMusic.play().catch(error => console.log("Error al reproducir audio: ", error));
+            welcomeScreen.classList.add('fade-out');
+            setTimeout(iniciarFlujo, 1000);
+        });
+
+        function iniciarFlujo() {
+            titleBlock.classList.add('active');
+
+            setTimeout(() => {
+                titleBlock.classList.remove('active');
+                titleBlock.style.transition = 'all 1.5s ease';
+                titleBlock.style.opacity = '0';
+                titleBlock.style.filter = 'blur(10px)';
+                
+                setTimeout(() => {
+                    titleBlock.style.display = 'none';
+                    revelarOracion(0);
+                }, 1500);
+            }, tiempoBienvenida);
+        }
+
+        function revelarOracion(index) {
+            if (index < sentences.length) {
+                const oracionActual = sentences[index];
+                
+                oracionActual.style.display = 'block';
+                setTimeout(() => {
+                    oracionActual.classList.add('active');
+                }, 50);
+
+                setTimeout(() => {
+                    if (index < sentences.length - 1) {
+                        oracionActual.classList.remove('active');
+                        oracionActual.classList.add('exit');
+
+                        setTimeout(() => {
+                            oracionActual.style.display = 'none';
+                            revelarOracion(index + 1);
+                        }, 1500); 
+                    }
+                }, tiempoDeLectura);
+            }
+        }
+
+        // --- ENTORNO DE ESTRELLAS SUAVES DE FONDO ---
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+
+        function ajustarPantalla() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', ajustarPantalla);
+        ajustarPantalla();
+
+        const estrellas = [];
+        for(let i = 0; i < 55; i++) {
+            estrellas.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 1.4 + 0.4,
+                alpha: Math.random(),
+                speed: 0.004 + Math.random() * 0.008
+            });
+        }
+
+        function animarEstrellas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            estrellas.forEach(estrella => {
+                estrella.alpha += estrella.speed;
+                if (estrella.alpha > 1 || estrella.alpha < 0) {
+                    estrella.speed = -estrella.speed;
+                }
+                ctx.beginPath();
+                ctx.arc(estrella.x, estrella.y, estrella.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${Math.abs(estrella.alpha)})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(animarEstrellas);
+        }
+
+        animarEstrellas();
+    </script>
+</body>
+</html>
